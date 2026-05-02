@@ -196,7 +196,7 @@ def transcribe_audio(
     global asr_model
     
     if asr_model is None:
-        return "Error: Model not loaded", "", {}
+        return "Error: Model not loaded", "", "Error: Model not loaded", "{}"
     
     start_time = time.time()
     
@@ -214,7 +214,7 @@ def transcribe_audio(
         audio_path = audio_input
     
     if audio_path is None:
-        return "Error: Invalid audio input", "", {}
+        return "Error: Invalid audio input", "", "Error: Invalid audio input", "{}"
     
     hotword = None
     if use_hotwords:
@@ -238,7 +238,7 @@ def transcribe_audio(
         elapsed = time.time() - start_time
         
         if not results:
-            return "No transcription result", f"Time: {elapsed:.2f}s", {}
+            return "No transcription result", "", f"Time: {elapsed:.2f}s", "{}"
         
         result = results[0]
         text = result.get("text", "")
@@ -258,14 +258,13 @@ def transcribe_audio(
             "time_elapsed": f"{elapsed:.2f}s",
             "hotwords_used": hotword if hotword else "None",
             "clas_scale": clas_scale,
-            "raw_result": result,
         }
         
         return text, sentences_text, hotword_info, json.dumps(debug_info, ensure_ascii=False, indent=2, default=str)
     
     except Exception as e:
         logger.error(f"Transcription error: {e}", exc_info=True)
-        return f"Error: {str(e)}", "", f"Error: {str(e)}", {}
+        return f"Error: {str(e)}", "", f"Error: {str(e)}", "{}"
     
     finally:
         if audio_path and isinstance(audio_input, tuple):
@@ -288,6 +287,7 @@ def create_demo():
                         label="上传音频或录音",
                         type="filepath",
                     )
+                    gr.Markdown("*支持格式：.wav, .mp3, .m4a, .flac, .ogg, .wma*")
                     audio_file = gr.File(
                         label="或上传音频文件",
                         file_types=[".wav", ".mp3", ".m4a", ".flac", ".ogg", ".wma"]
@@ -295,51 +295,57 @@ def create_demo():
                 
                 with gr.Group():
                     gr.Markdown("## 热词设置")
+                    gr.Markdown("*使用热词模型提高特定词汇识别率*")
                     
                     use_hotwords = gr.Checkbox(
                         label="启用热词功能",
                         value=True,
-                        info="使用热词模型提高特定词汇识别率"
                     )
                     
+                    gr.Markdown("### 热词列表（空格分隔）")
+                    gr.Markdown("*例如：达摩院 魔搭 阿里云 人工智能 机器学习*")
                     hotword_text = gr.Textbox(
-                        label="热词列表（空格分隔）",
+                        label="热词列表",
                         placeholder="例如：达摩院 魔搭 阿里云 人工智能 机器学习",
                         lines=2,
-                        info="输入热词，多个热词用空格分隔"
                     )
                     
+                    gr.Markdown("### 热词文件上传")
+                    gr.Markdown("*支持 .txt（每行一个热词）或 .json 格式*")
                     hotword_file = gr.File(
-                        label="热词文件上传",
+                        label="热词文件",
                         file_types=[".txt", ".json", ".text"],
-                        info="上传热词文件，每行一个热词，或 JSON 格式"
                     )
                     
+                    gr.Markdown("### 热词 JSON 格式")
+                    gr.Markdown('*例如：`["达摩院", "魔搭", "阿里云"]` 或 `{"hotwords": ["词1", "词2"]}`*')
                     hotword_json = gr.Textbox(
-                        label="热词 JSON 格式",
-                        placeholder='例如：["达摩院", "魔搭", "阿里云"] 或 {"hotwords": ["词1", "词2"]}',
+                        label="JSON 格式热词",
+                        placeholder='例如：["达摩院", "魔搭", "阿里云"]',
                         lines=3,
-                        info="支持 JSON 数组或包含 hotwords 字段的对象"
                     )
                 
                 with gr.Group():
                     gr.Markdown("## 高级参数")
+                    
+                    gr.Markdown("### 热词权重 (clas_scale)")
+                    gr.Markdown("*值越大，热词识别权重越高（建议 1.0-3.0）*")
                     clas_scale = gr.Slider(
-                        label="热词权重 (clas_scale)",
+                        label="热词权重",
                         minimum=0.1,
                         maximum=10.0,
                         value=1.0,
                         step=0.1,
-                        info="值越大，热词识别权重越高（建议 1.0-3.0）"
                     )
                     
+                    gr.Markdown("### 批处理大小 (秒)")
+                    gr.Markdown("*音频批处理时长（秒）*")
                     batch_size_s = gr.Slider(
-                        label="批处理大小 (秒)",
+                        label="批处理大小",
                         minimum=10,
                         maximum=600,
                         value=300,
                         step=10,
-                        info="音频批处理时长（秒）"
                     )
                 
                 transcribe_btn = gr.Button("开始识别", variant="primary")
@@ -459,8 +465,6 @@ def main():
             server_name=args.host,
             server_port=args.port,
             share=False,
-            show_error=True,
-            show_tips=True,
         )
         
     except Exception as e:
