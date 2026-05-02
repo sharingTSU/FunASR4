@@ -1,0 +1,40 @@
+{
+  "test_cases": [
+    {
+      "name": "测试用例1: 技术会议场景",
+      "audio_path": "audio/tech_meeting.wav",
+      "expected_text": "今天的会议主要讨论了Transformer架构在大模型中的应用",
+      "hotwords": ["Transformer", "大模型", "架构", "注意力机制"],
+      "description": "测试深度学习会议场景中的专业术语识别"
+    },
+    {
+      "name": "测试用例2: 产品发布会场景",
+      "audio_path": "audio/product_launch.wav",
+      "expected_text": "达摩院发布了新一代的语音识别模型Paraformer",
+      "hotwords": ["达摩院", "Paraformer", "语音识别", "模型", "发布会"],
+      "description": "测试产品发布会中的专有名词识别"
+    },
+    {
+      "name": "测试用例3: 技术培训场景",
+      "audio_path": "audio/training.wav",
+      "expected_text": "自然语言处理需要掌握分词、词性标注、命名实体识别等技术",
+      "hotwords": ["自然语言处理", "分词", "词性标注", "命名实体识别", "NLP"],
+      "description": "测试技术培训中的学科术语识别"
+    },
+    {
+      "name": "测试用例4: 客服对话场景",
+      "audio_path": "audio/customer_service.wav",
+      "expected_text": "魔搭社区提供了丰富的AI模型资源和开发工具",
+      "hotwords": ["魔搭", "ModelScope", "AI模型", "开发工具", "社区"],
+      "description": "测试客服对话中的平台名称识别"
+    },
+    {
+      "name": "测试用例5: 技术文档解读",
+      "audio_path": "audio/doc_reading.wav",
+      "expected_text": "模型量化和知识蒸馏可以有效提升推理速度",
+      "hotwords": ["量化", "知识蒸馏", "推理", "模型压缩", "剪枝", "加速"],
+      "description": "测试技术文档中的优化技术术语识别"
+    }
+  ],
+  "global_hotwords": ["人工智能", "机器学习", "深度学习", "神经网络"]
+}
