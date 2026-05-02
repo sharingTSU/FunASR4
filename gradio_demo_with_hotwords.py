@@ -89,11 +89,12 @@ def parse_args():
 
 def load_models(args):
     global asr_model, vad_model, punc_model, model_kwargs
+    import traceback
     
-    logger.info(f"Loading ASR model: {args.asr_model}")
-    logger.info(f"Loading VAD model: {args.vad_model}")
-    logger.info(f"Loading Punc model: {args.punc_model}")
-    logger.info(f"Device: {args.device}, NGPU: {args.ngpu}, NCPU: {args.ncpu}")
+    logger.info(f"正在加载 ASR 模型: {args.asr_model}")
+    logger.info(f"正在加载 VAD 模型: {args.vad_model}")
+    logger.info(f"正在加载标点模型: {args.punc_model}")
+    logger.info(f"设备: {args.device}, GPU数量: {args.ngpu}, CPU线程: {args.ncpu}")
     
     model_kwargs = {
         "model": args.asr_model,
@@ -102,14 +103,25 @@ def load_models(args):
         "device": args.device,
         "ngpu": args.ngpu,
         "ncpu": args.ncpu,
-        "disable_pbar": True,
-        "disable_log": True,
+        "disable_pbar": False,
+        "disable_log": False,
     }
     
-    asr_model = AutoModel(**model_kwargs)
-    
-    logger.info("Models loaded successfully!")
-    return asr_model
+    try:
+        logger.info("开始加载模型（这可能需要几分钟，首次运行会自动下载模型）...")
+        start_time = time.time()
+        
+        asr_model = AutoModel(**model_kwargs)
+        
+        elapsed = time.time() - start_time
+        logger.info(f"模型加载完成！耗时: {elapsed:.2f}秒")
+        
+        return asr_model
+        
+    except Exception as e:
+        logger.error(f"模型加载失败: {str(e)}")
+        logger.error(f"详细错误: {traceback.format_exc()}")
+        raise
 
 
 def parse_hotwords(
@@ -415,19 +427,59 @@ def create_demo():
 
 
 def main():
+    import traceback
+    import sys
+    
     args = parse_args()
     
-    load_models(args)
+    logger.info("="*60)
+    logger.info("FunASR Gradio Demo 启动中...")
+    logger.info("="*60)
+    logger.info(f"Python 版本: {sys.version}")
+    logger.info(f"工作目录: {os.getcwd()}")
+    logger.info("="*60)
     
-    demo = create_demo()
-    
-    logger.info(f"Starting Gradio server on {args.host}:{args.port}")
-    
-    demo.launch(
-        server_name=args.host,
-        server_port=args.port,
-        share=False,
-    )
+    try:
+        logger.info("步骤 1/3: 加载模型...")
+        logger.info("注意: 首次运行会自动下载模型，可能需要较长时间...")
+        
+        load_models(args)
+        
+        logger.info("步骤 2/3: 创建 Gradio 界面...")
+        demo = create_demo()
+        
+        logger.info("步骤 3/3: 启动服务...")
+        logger.info(f"服务地址: http://{args.host}:{args.port}")
+        logger.info(f"本地访问: http://localhost:{args.port}")
+        logger.info("="*60)
+        logger.info("服务已启动！按 Ctrl+C 停止服务")
+        logger.info("="*60)
+        
+        demo.launch(
+            server_name=args.host,
+            server_port=args.port,
+            share=False,
+            show_error=True,
+            show_tips=True,
+        )
+        
+    except Exception as e:
+        logger.error("="*60)
+        logger.error("启动失败！")
+        logger.error("="*60)
+        logger.error(f"错误类型: {type(e).__name__}")
+        logger.error(f"错误信息: {str(e)}")
+        logger.error("="*60)
+        logger.error("详细堆栈:")
+        logger.error(traceback.format_exc())
+        logger.error("="*60)
+        logger.error("可能的解决方案:")
+        logger.error("1. 检查网络连接（模型需要从 ModelScope/HuggingFace 下载）")
+        logger.error("2. 确保有足够的磁盘空间（模型文件较大）")
+        logger.error("3. 尝试使用代理或国内镜像源")
+        logger.error("4. 检查依赖是否正确安装: pip install gradio numpy soundfile")
+        logger.error("="*60)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
